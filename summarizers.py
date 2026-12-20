@@ -56,13 +56,44 @@ def lead3(text):
     return " ".join(split_sentences(text)[:3])
 
 
+def load_pegasus(name=PEGASUS_NAME):
+    """Load Pegasus, preferring safetensors weights.
+
+    The official google/pegasus-cnn_dailymail checkpoint is stored in an old PyTorch format that newer
+    PyTorch versions refuse to load by default. If no safetensors copy is available, load that official
+    checkpoint directly (it comes from Google's Hugging Face page, a trusted source).
+    """
+    import os
+
+    from transformers import PegasusConfig, PegasusForConditionalGeneration
+
+    try:
+        return PegasusForConditionalGeneration.from_pretrained(name, use_safetensors=True)
+    except Exception:
+        pass
+    if os.path.isdir(name):
+        path = os.path.join(name, "pytorch_model.bin")
+    else:
+        from huggingface_hub import hf_hub_download
+        path = hf_hub_download(name, "pytorch_model.bin")
+    model = PegasusForConditionalGeneration(PegasusConfig.from_pretrained(name))
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    missing, _ = model.load_state_dict(state, strict=False)
+    # positional embeddings are fixed sinusoids and the output layer shares the input embeddings
+    real_missing = [k for k in missing if "embed_positions" not in k and "lm_head" not in k]
+    if real_missing:
+        raise RuntimeError(f"Pegasus checkpoint is missing weights: {real_missing[:5]}")
+    model.tie_weights()
+    return model
+
+
 class PegasusSummarizer:
     def __init__(self, name=PEGASUS_NAME, device=None, model=None, tokenizer=None):
-        from transformers import PegasusForConditionalGeneration, PegasusTokenizer
+        from transformers import PegasusTokenizer
 
         self.device = device or pick_device()
         self.tokenizer = tokenizer or PegasusTokenizer.from_pretrained(name)
-        self.model = (model or PegasusForConditionalGeneration.from_pretrained(name)).to(self.device).eval()
+        self.model = (model or load_pegasus(name)).to(self.device).eval()
 
     @torch.no_grad()
     def __call__(self, text, max_length=100, num_beams=5):

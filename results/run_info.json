@@ -1,0 +1,7 @@
+{
+  "articles": 100,
+  "dataset": "abisee/cnn_dailymail 3.0.0, test split (first N articles)",
+  "metric": "ROUGE F1 x100, Porter stemmer",
+  "date_utc": "2026-12-20 09:06",
+  "machine": "Darwin arm64"
+}

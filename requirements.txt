@@ -5,3 +5,4 @@ datasets>=2.19
 rouge-score>=0.1.2
 nltk>=3.8
 huggingface_hub>=0.23
+protobuf>=4.25

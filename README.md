@@ -1,27 +1,38 @@
+# SumText: Hybrid Text Summarization
 
-# SumText: Text Summarization and Search Engine
+Summarizes long news articles three ways and compares them with ROUGE:
 
-This project aims to develop a text summarization and search engine system using deep learning techniques. The system consists of two main components: a text summarization model and a search engine.
+- **BERT (extractive):** keeps the most important sentences.
+- **Pegasus (abstractive):** writes a new summary.
+- **Hybrid:** BERT picks the key sentences, Pegasus rewrites them.
 
-The text summarization model is responsible for generating a brief summary of a given text document while preserving its key information. The model is trained using a combination of supervised and unsupervised learning techniques on a large corpus of text data. The model's output is a summary that can be used to quickly understand the contents of a large document.
+A Lead-3 baseline (the article's first three sentences) is included for comparison.
 
-The search engine component is responsible for allowing users to search through a large collection of text documents. The search engine uses natural language processing (NLP) techniques to analyze user queries and retrieve relevant documents based on their content. The search engine also provides a user-friendly interface that allows users to browse through the retrieved documents and view their summaries.
+Graduation project, B.S. Computer Science, AASTMT (2023).
 
-This project utilizes various deep learning techniques such as Convolutional Neural Networks (CNN) and Long Short-Term Memory (LSTM) to develop a text summarization and search engine. The project is divided into two main components: model development and search engine development. The model development team focuses on training and optimizing the CNN and LSTM models for text summarization. The search engine team works on building a user-friendly search interface that can retrieve summaries based on search queries. The team plans to integrate the model and search engine into a website with a front-end interface and a browser extension. This project showcases advanced machine learning techniques and their application in natural language processing.
+## Run it
 
-## Repository Layout
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 
-- `main`
-  - `search-engine`
-    - `data-preprocessing`
-    - `model-training`
-    - `model-evaluation`
-    - `search-functionality`
-  - `model`
-    - `data-preprocessing`
-    - `model-training`
-    - `model-evaluation`
-    - `summarization-functionality`
-  - `website`
-    - `frontend`
-    - `backend`
+python summarize.py examples/sample_article.txt   # summarize a text file
+python evaluate.py --n 100 --update-readme        # ROUGE scores, added to this README
+python cleanup.py                                 # delete downloaded models (~2.7 GB)
+```
+
+Uses the Apple GPU automatically on Apple Silicon Macs. Articles are streamed from Hugging Face, so the dataset isn't saved to disk. Results go to `results/`.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `summarizers.py` | Pegasus, BERT, hybrid and Lead-3 summarizers |
+| `summarize.py` | Summarize a file or pasted text |
+| `evaluate.py` | ROUGE evaluation on CNN/DailyMail |
+| `cleanup.py` | Frees disk space by removing the models |
+| `experiments/` | Original notebooks: hybrid prototype and an earlier CNN-LSTM model |
+
+## Models and data
+
+[`google/pegasus-cnn_dailymail`](https://huggingface.co/google/pegasus-cnn_dailymail), `bert-base-uncased`, and the [CNN/DailyMail](https://huggingface.co/datasets/abisee/cnn_dailymail) dataset (v3.0.0).

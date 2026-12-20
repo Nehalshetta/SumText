@@ -1,0 +1,7 @@
+torch>=2.2
+transformers>=4.40
+sentencepiece>=0.2
+datasets>=2.19
+rouge-score>=0.1.2
+nltk>=3.8
+huggingface_hub>=0.23
